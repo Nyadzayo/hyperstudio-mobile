@@ -108,10 +108,47 @@ Layout: vertical scroll with stacked sections. No cards with borders or backgrou
 - Rows separated by 1px dividers
 
 ### Screen 6: Settings
-- Notification preferences (toggle per signal type, arbitrage threshold)
-- Watchlist management
-- Theme preferences (dark default, light option)
-- About / support
+Grouped list with section headers (same uppercase label style as other screens).
+
+**Notifications section:**
+- Row: "Signal Alerts" — toggle (default on). When enabled, sub-rows appear:
+  - "Buy Signals" — toggle
+  - "Sell Signals" — toggle
+- Row: "Arbitrage Alerts" — toggle (default on)
+  - "Min Profit Threshold" — stepper (0.1%, 0.2%, 0.5%, 1.0%)
+- Row: "Prediction Changes" — toggle (default off)
+
+**Watchlist section:**
+- Row per watched coin: coin icon (32px) + name + ticker, swipe-to-remove
+- "Add Coin" row at bottom, opens search modal
+
+**About section:**
+- Row: "Version" — right-detail text
+- Row: "Support" — chevron, opens email/web
+- Row: "Terms of Service" — chevron
+- Row: "Privacy Policy" — chevron
+
+All rows use `text-primary` for labels, `text-muted` for detail text. Toggles use `positive` color when on, `#374151` track when off. Rows separated by 1px `divider` lines. Section headers use the standard section label style (12px, uppercase, `text-muted`).
+
+### Empty & Error States
+
+All data screens handle three degraded states:
+
+**Empty state** (no data available):
+- Centered SVG icon (not emoji) + single-line message + optional action button
+- Signals: "No active signals right now"
+- Arbitrage: "No opportunities detected"
+- Markets watchlist filter: "Add coins to your watchlist" + "Browse Markets" button
+- Search no results: "No coins match your search"
+
+**Error state** (API/network failure):
+- Centered error icon + "Something went wrong" + "Try Again" button
+- Tapping "Try Again" retries the failed request
+
+**Disconnected state** (WebSocket lost):
+- Thin banner at top of affected screen: "Reconnecting..." in `text-muted` on `surface` background
+- When reconnected: banner dismisses, data refreshes automatically
+- Stale data (>5 minutes old): subtitle "Data may be outdated" under the Live indicator on Arbitrage screen, dot changes from green to yellow (`#fbbf24`)
 
 ## Visual Design System
 
@@ -158,7 +195,7 @@ Each coin has a branded icon: single character/symbol on a dark-tinted circle th
 - LINK: `#2a5ada` on `#0f1a2e`
 - UNI: `#ff007a` on `#1c102a`
 
-In production, use actual coin logo images from CoinGecko or CoinMarketCap APIs.
+In production, use actual coin logo images from CoinGecko or CoinMarketCap APIs. For coins without a logo, fall back to a circle with `surface-elevated` background and the first two letters of the ticker in `text-primary`.
 
 ## Tech Stack
 
@@ -175,7 +212,9 @@ In production, use actual coin logo images from CoinGecko or CoinMarketCap APIs.
 | Local storage | MMKV | Fastest RN storage, for watchlist and preferences |
 | Styling | Nativewind (Tailwind CSS for RN) | Consistent design tokens, dark theme, responsive |
 
-### Backend (separate project, to be built)
+### Backend (separate project, not in scope for this spec)
+
+The backend is a separate project to be built independently. The mobile app will be developed against mock data until the backend is ready.
 
 | Service | Responsibility |
 |---------|---------------|
@@ -185,6 +224,15 @@ In production, use actual coin logo images from CoinGecko or CoinMarketCap APIs.
 | Arbitrage Service | Detects arbitrage cycles (can pull from existing Django engine or reimplement) |
 | WebSocket Gateway | Pushes live price, signal, and arbitrage updates to connected clients |
 | Notification Service | Delivers push notifications for signals and arbitrage alerts |
+
+### Development Data Strategy
+
+During frontend development (before the backend exists), the app uses local mock data:
+
+- **Fixture files**: JSON fixtures in `src/mocks/` with realistic sample data for each endpoint
+- **Mock API layer**: a `src/services/api.ts` module with a `useMockData` flag. When true, reads from fixtures. When false, calls the real backend. All screens import from this module, never directly from fixtures.
+- **WebSocket mock**: a `src/services/ws-mock.ts` that emits simulated events on a timer for price ticks, new signals, and arbitrage updates
+- **Switchover**: when the backend is ready, flip `useMockData` to false and update the base URL. No screen code changes required.
 
 ### Data Flow
 ```
@@ -198,30 +246,61 @@ Exchanges / Uniswap Subgraph
         └──▶ Notification Service ──▶ Push Notification ──▶ Mobile App (background)
 ```
 
-### API Contract (high-level)
+### API Contract
 
 ```
 REST endpoints:
-  GET  /api/coins                    — list coins with latest price
-  GET  /api/coins/:id                — coin detail with current prediction
-  GET  /api/coins/:id/history        — OHLCV history for charting
-  GET  /api/predictions              — top predictions across all coins
-  GET  /api/predictions/:coinId      — prediction for specific coin
-  GET  /api/signals                  — active signals, filterable by type
-  GET  /api/signals/history          — past signals with outcomes
-  GET  /api/arbitrage                — current arbitrage opportunities
-  GET  /api/arbitrage/:id            — opportunity detail
 
-WebSocket channels:
-  prices      — real-time price ticks
-  signals     — new signal notifications
-  arbitrage   — new/updated opportunities
+  GET /api/coins
+  Response: { coins: [{ id, name, ticker, logoUrl, price, change24h, sparklineData: number[] }] }
 
-Push notification types:
-  signal.new        — new buy/sell signal triggered
-  arbitrage.high     — high-profit arbitrage detected
-  prediction.alert   — significant prediction change
+  GET /api/coins/:id
+  Response: { id, name, ticker, logoUrl, price, change24h, changeDollar24h, prediction: { target24h, target7d, confidence: "high"|"medium"|"low", accuracy30d: number }, signals: [{ id, direction, indicator, triggeredAt }] }
+
+  GET /api/coins/:id/history?range=1h|1d|1w|1m|1y|all
+  Response: { data: [{ time: unix_timestamp, value: number }] }
+
+  GET /api/sentiment
+  Response: { direction: "bullish"|"bearish"|"neutral", positiveSignalPct: number, summary: string }
+
+  GET /api/predictions
+  Response: { predictions: [{ coinId, ticker, price, predicted24hChange, predicted7dChange, predicted30dChange, confidence }] }
+
+  GET /api/signals?filter=all|buy|sell|past&limit=20&cursor=string
+  Response: { signals: [{ id, coinId, ticker, price, direction: "buy"|"sell", indicators: [{ name, value }], triggeredAt }], nextCursor: string|null }
+
+  GET /api/arbitrage
+  Response: { opportunities: [{ id, path: string[], hops, protocol, profitPct, profitUsd, gasUsd, inputAmount, inputToken, tvlUsd }] }
+
+  GET /api/arbitrage/:id
+  Response: { id, path, hops, protocol, profitPct, profitUsd, gasUsd, inputAmount, inputToken, tvlUsd, pools: [{ address, reserves }] }
+
+WebSocket messages (JSON):
+
+  { type: "price", coinId, price, change24h }
+  { type: "signal", id, coinId, ticker, direction, indicators, triggeredAt }
+  { type: "arbitrage", id, path, profitPct, profitUsd, gasUsd, status: "new"|"updated"|"expired" }
+
+Push notification payloads:
+
+  { type: "signal.new", coinId, ticker, direction, summary }
+  { type: "arbitrage.high", id, path, profitPct }
+  { type: "prediction.alert", coinId, ticker, changeDirection, newTarget }
 ```
+
+### WebSocket Behavior
+
+- **Authentication**: connect with auth token as query param (`?token=xxx`), server validates before accepting
+- **Reconnection**: exponential backoff starting at 1s, max 30s, with jitter. After 5 failures, show "Reconnecting..." banner on affected screens
+- **Message format**: JSON over WSS
+- **Stale data**: if no message received in 60s, client sends ping. If no pong in 10s, treat as disconnected and start reconnection
+- **Rate limiting**: server throttles price ticks to max 1 per coin per second
+
+### Push Notification Flow
+
+- **Permission request**: prompted after the user adds their first watchlist coin or enables any notification toggle in Settings — not on first launch
+- **If denied**: notification toggles in Settings show "Enable in System Settings" link, all notification features degrade gracefully (real-time data still works via WebSocket, user just doesn't get background alerts)
+- **Payload handling**: tapping a notification deep-links to the relevant screen (signal → Signals tab, arbitrage → Arbitrage tab)
 
 ## Monetization
 
