@@ -1,0 +1,12 @@
+{
+  "signals": [
+    {"id":"sig-1","coinId":"solana","ticker":"SOL","price":142.56,"direction":"buy","indicators":[{"name":"RSI","value":"28.4"},{"name":"MACD","value":"Cross"},{"name":"Vol","value":"+43%"}],"triggeredAt":"2026-03-16T09:39:00Z"},
+    {"id":"sig-2","coinId":"ethereum","ticker":"ETH","price":3521.87,"direction":"sell","indicators":[{"name":"RSI","value":"74.2"},{"name":"BB","value":"Upper"}],"triggeredAt":"2026-03-16T09:23:00Z"},
+    {"id":"sig-3","coinId":"bitcoin","ticker":"BTC","price":67432.10,"direction":"buy","indicators":[{"name":"EMA","value":"Cross"},{"name":"Vol","value":"+28%"}],"triggeredAt":"2026-03-16T08:56:00Z"},
+    {"id":"sig-4","coinId":"chainlink","ticker":"LINK","price":18.34,"direction":"buy","indicators":[{"name":"Support","value":"Bounce"},{"name":"RSI","value":"32.1"}],"triggeredAt":"2026-03-16T08:41:00Z"},
+    {"id":"sig-5","coinId":"avalanche","ticker":"AVAX","price":39.10,"direction":"sell","indicators":[{"name":"RSI","value":"71.8"},{"name":"EMA","value":"Death Cross"}],"triggeredAt":"2026-03-16T07:15:00Z"},
+    {"id":"sig-6","coinId":"bitcoin","ticker":"BTC","price":66200.00,"direction":"buy","indicators":[{"name":"MACD","value":"Cross"}],"triggeredAt":"2026-03-14T14:00:00Z","status":"past"},
+    {"id":"sig-7","coinId":"solana","ticker":"SOL","price":135.20,"direction":"sell","indicators":[{"name":"BB","value":"Upper"},{"name":"Vol","value":"-22%"}],"triggeredAt":"2026-03-13T10:30:00Z","status":"past"}
+  ],
+  "nextCursor":null
+}

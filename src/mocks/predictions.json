@@ -1,0 +1,10 @@
+{
+  "predictions": [
+    {"coinId":"bitcoin","ticker":"BTC","price":67432.10,"predicted24hChange":2.4,"predicted7dChange":8.0,"predicted30dChange":12.5,"confidence":"high","accuracy30d":78.4,"target24h":69050,"target7d":72800},
+    {"coinId":"ethereum","ticker":"ETH","price":3521.87,"predicted24hChange":-1.1,"predicted7dChange":3.2,"predicted30dChange":8.7,"confidence":"medium","accuracy30d":72.1,"target24h":3483,"target7d":3634},
+    {"coinId":"solana","ticker":"SOL","price":142.56,"predicted24hChange":5.7,"predicted7dChange":12.3,"predicted30dChange":18.0,"confidence":"high","accuracy30d":81.2,"target24h":150.68,"target7d":160.10},
+    {"coinId":"avalanche","ticker":"AVAX","price":38.92,"predicted24hChange":1.2,"predicted7dChange":4.5,"predicted30dChange":9.0,"confidence":"medium","accuracy30d":68.5,"target24h":39.39,"target7d":40.67},
+    {"coinId":"chainlink","ticker":"LINK","price":18.34,"predicted24hChange":-0.8,"predicted7dChange":2.1,"predicted30dChange":5.3,"confidence":"low","accuracy30d":62.3,"target24h":18.19,"target7d":18.73},
+    {"coinId":"uniswap","ticker":"UNI","price":11.28,"predicted24hChange":3.4,"predicted7dChange":7.8,"predicted30dChange":14.2,"confidence":"high","accuracy30d":75.9,"target24h":11.66,"target7d":12.16}
+  ]
+}

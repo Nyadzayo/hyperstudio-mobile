@@ -1,0 +1,8 @@
+{
+  "opportunities": [
+    {"id":"arb-1","path":["ETH","USDC","DAI","ETH"],"hops":3,"protocol":"Uniswap V2","profitPct":0.52,"profitUsd":18.40,"gasUsd":4.20,"inputAmount":"1.5","inputToken":"ETH","tvlUsd":2400000},
+    {"id":"arb-2","path":["WBTC","ETH","USDT","WBTC"],"hops":3,"protocol":"Uniswap V2","profitPct":0.34,"profitUsd":12.60,"gasUsd":3.80,"inputAmount":"0.08","inputToken":"WBTC","tvlUsd":5100000},
+    {"id":"arb-3","path":["LINK","ETH","LINK"],"hops":2,"protocol":"Uniswap V2","profitPct":0.21,"profitUsd":4.62,"gasUsd":3.10,"inputAmount":"120","inputToken":"LINK","tvlUsd":890000},
+    {"id":"arb-4","path":["UNI","ETH","USDC","UNI"],"hops":3,"protocol":"Uniswap V2","profitPct":0.18,"profitUsd":3.20,"gasUsd":2.90,"inputAmount":"85","inputToken":"UNI","tvlUsd":1200000}
+  ]
+}
