@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LineChart } from "react-native-wagmi-charts";
 import Svg, { Polyline } from "react-native-svg";
@@ -15,9 +15,9 @@ import { colors, typography } from "../theme/tokens";
 import { formatPrice, formatPercentage, addCommas } from "../utils/format";
 
 export function CoinDetailScreen() {
-  const route = useRoute<any>();
-  const navigation = useNavigation();
-  const { coinId } = route.params;
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const coinId = id;
   const {
     selectedCoin,
     priceHistory,
@@ -60,7 +60,7 @@ export function CoinDetailScreen() {
             marginBottom: 20,
           }}
         >
-          <Pressable onPress={() => navigation.goBack()}>
+          <Pressable onPress={() => router.back()}>
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={colors.textMuted} strokeWidth={2}>
               <Polyline points="15 18 9 12 15 6" />
             </Svg>

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { View, Text, ScrollView, RefreshControl } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { SectionHeader } from "../components/SectionHeader";
@@ -21,7 +21,7 @@ export function DashboardScreen() {
     usePredictionStore();
   const { signals, fetchSignals } = useSignalStore();
   const { opportunities, fetchOpportunities } = useArbitrageStore();
-  const navigation = useNavigation<any>();
+  const router = useRouter();
 
   const loadAll = () => {
     fetchSentiment();
@@ -125,7 +125,7 @@ export function DashboardScreen() {
         <View style={{ marginBottom: 20 }}>
           <SectionHeader
             title="Predictions"
-            onSeeAll={() => navigation.navigate("Markets")}
+            onSeeAll={() => router.push("/(tabs)/markets")}
           />
           {topPredictions.map((pred) => {
             const isPositive = pred.predicted24hChange >= 0;
@@ -175,7 +175,7 @@ export function DashboardScreen() {
         <View style={{ marginBottom: 20 }}>
           <SectionHeader
             title="Signals"
-            onSeeAll={() => navigation.navigate("Signals")}
+            onSeeAll={() => router.push("/(tabs)/signals")}
           />
           {latestSignal && <SignalRow signal={latestSignal} />}
         </View>
@@ -184,7 +184,7 @@ export function DashboardScreen() {
         <View style={{ marginBottom: 40 }}>
           <SectionHeader
             title="Arbitrage"
-            onSeeAll={() => navigation.navigate("Arbitrage")}
+            onSeeAll={() => router.push("/(tabs)/arbitrage")}
           />
           {topArbitrage && <ArbitrageRow opportunity={topArbitrage} />}
         </View>

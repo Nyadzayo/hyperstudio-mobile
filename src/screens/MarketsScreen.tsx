@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { View, Text, TextInput, FlatList, RefreshControl } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CoinRow } from "../components/CoinRow";
 import { FilterChips } from "../components/FilterChips";
@@ -27,7 +27,7 @@ export function MarketsScreen() {
     setActiveFilter,
   } = useCoinStore();
   const { watchlist } = useSettingsStore();
-  const navigation = useNavigation<any>();
+  const router = useRouter();
 
   useEffect(() => {
     fetchCoins();
@@ -93,7 +93,7 @@ export function MarketsScreen() {
         renderItem={({ item }) => (
           <CoinRow
             coin={item}
-            onPress={() => navigation.navigate("CoinDetail", { coinId: item.id })}
+            onPress={() => router.push(`/coin/${item.id}`)}
           />
         )}
         ListEmptyComponent={
