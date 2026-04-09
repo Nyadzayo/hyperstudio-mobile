@@ -1,1 +1,10 @@
+node_modules/
+.expo/
+dist/
+.DS_Store
+*.log
+npm-debug.log*
+*.tsbuildinfo
+.env
+.env.local
 .superpowers/
